@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Los Años — Nuestra Carta</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display, Dancing Script, Lora & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Inter:wght@300;400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['"Playfair Display"', 'serif'],
+                        script: ['"Dancing Script"', 'cursive'],
+                        serif: ['"Lora"', 'serif'],
+                        sans: ['"Inter"', 'sans-serif'],
+                    },
+                    colors: {
+                        rosegold: {
+                            200: '#f5d5ce',
+                            300: '#eab8ac',
+                            400: '#d99888',
+                            500: '#c47b69',
+                        },
+                        goldsoft: '#f3d2a2',
+                        midnight: '#0c0f24',
+                        plum: '#24122c',
+                        burgundy: '#4a1525',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Animated dreamy multi-color gradient background */
+        body {
+            background: linear-gradient(-45deg, #0b0e23, #24122c, #4a1525, #1e1635, #3d1828);
+            background-size: 400% 400%;
+            animation: dreamyGradient 22s ease infinite;
+            color: #fdf6f0;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        @keyframes dreamyGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Background Canvas for stars & snowflakes */
+        #ambient-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Glassmorphism cards */
+        .glass-card {
+            background: rgba(25, 16, 36, 0.42);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(243, 210, 162, 0.18);
+            box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(234, 184, 172, 0.38);
+            box-shadow: 0 16px 48px 0 rgba(196, 123, 105, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+
+        .highlight-card {
+            background: linear-gradient(135deg, rgba(74, 21, 37, 0.62) 0%, rgba(36, 18, 44, 0.68) 100%);
+            border: 1px solid rgba(243, 210, 162, 0.45);
+            box-shadow: 0 0 35px rgba(217, 152, 136, 0.2), inset 0 0 20px rgba(243, 210, 162, 0.06);
+        }
+
+        /* Soft glowing text */
+        .text-glow {
+            text-shadow: 0 0 24px rgba(243, 210, 162, 0.45), 0 0 48px rgba(217, 152, 136, 0.25);
+        }
+
+        /* Scroll reveal animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(32px);
+            transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Custom audio volume slider */
+        input[type="range"].music-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(243, 210, 162, 0.25);
+            height: 4px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"].music-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #f3d2a2;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(243, 210, 162, 0.8);
+            transition: transform 0.2s;
+        }
+        input[type="range"].music-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.25);
+        }
+
+        /* Floating gentle pulse for hero ornament */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .float-slow {
+            animation: floatSlow 5s ease-in-out infinite;
+        }
+
+        /* Equalizer bars animation */
+        @keyframes eqBounce {
+            0%, 100% { height: 4px; }
+            50% { height: 14px; }
+        }
+        .eq-bar {
+            width: 2.5px;
+            background: #f3d2a2;
+            border-radius: 999px;
+            height: 4px;
+            transition: height 0.2s ease;
+        }
+        .playing .eq-bar:nth-child(1) { animation: eqBounce 0.9s ease-in-out infinite; }
+        .playing .eq-bar:nth-child(2) { animation: eqBounce 0.6s ease-in-out infinite 0.15s; }
+        .playing .eq-bar:nth-child(3) { animation: eqBounce 1.1s ease-in-out infinite 0.3s; }
+        .playing .eq-bar:nth-child(4) { animation: eqBounce 0.75s ease-in-out infinite 0.1s; }
+
+        /* Divider line ornament */
+        .divider-line {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(243, 210, 162, 0.55), transparent);
+        }
+
+        /* Read-only / anti-tamper protection for shared downloads */
+        .locked-content {
+            -webkit-user-select: none;
+            user-select: none;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-rosegold-400/30 selection:text-goldsoft">
+
+    <!-- Background Ambient Canvas: Glowing Stars & Delicate Falling Snowflakes -->
+    <canvas id="ambient-canvas"></canvas>
+
+    <!-- Main Content Wrapper -->
+    <div class="relative z-10 flex flex-col min-h-screen">
+
+        <!-- HERO SECTION -->
+        <header class="min-h-screen flex flex-col items-center justify-center text-center px-6 py-20 relative">
+            <!-- Top small ornament -->
+            <div class="float-slow mb-6 inline-flex items-center gap-3 px-4 py-1.5 rounded-full border border-goldsoft/30 bg-white/5 backdrop-blur-md text-xs tracking-[0.22em] uppercase text-goldsoft/90">
+                <span>✦</span>
+                <span>Navidad & Aniversario</span>
+                <span>✦</span>
+            </div>
+
+            <!-- Main Title -->
+            <h1 class="font-display text-6xl sm:text-7xl md:text-8xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-[#fff7ec] via-goldsoft to-rosegold-300 text-glow mb-4">
+                Los Años
+            </h1>
+
+            <!-- Romantic Subtitle -->
+            <p class="font-script text-3xl sm:text-4xl md:text-5xl text-rosegold-200/95 mb-10 max-w-2xl leading-relaxed">
+                Un año más, una vida más, contigo
+            </p>
+
+            <!-- Decorative Divider -->
+            <div class="divider-line w-40 mb-10"></div>
+
+            <!-- Open Letter Button -->
+            <button id="open-letter-btn" class="group relative inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-burgundy via-[#6b1d35] to-plum border border-goldsoft/50 text-goldsoft font-sans text-sm sm:text-base font-medium tracking-wider uppercase shadow-[0_0_30px_rgba(217,152,136,0.35)] hover:shadow-[0_0_45px_rgba(243,210,162,0.55)] hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer">
+                <svg class="w-5 h-5 text-rosegold-200 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                </svg>
+                <span>Abrir mi carta</span>
+            </button>
+            
+            <!-- Gentle scroll hint -->
+            <p class="mt-6 text-xs text-rosegold-200/60 font-sans tracking-wide">
+                (Toca el botón para comenzar la música y leer)
+                </svg>
+            </p>
+            
+            <!-- Down arrow indicator -->
+            <div class="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce text-goldsoft/40">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                </svg>
+            </div>
+        </header>
+    
+        <!-- LOVE LETTER SECTION -->
+        <main id="carta-section" class="w-full max-w-3xl mx-auto px-5 sm:px-8 pt-10 pb-24 space-y-8 sm:space-y-10">
+
+            <!-- Section Heading -->
+            <div class="text-center mb-12 reveal">
+                <span class="font-script text-3xl sm:text-4xl text-goldsoft/90">Para ti, mi amor</span>
+                <div class="divider-line w-28 mx-auto mt-3"></div>
+            </div>
+
+            <!-- Paragraph 1 -->
+            <article class="glass-card locked-content rounded-3xl p-7 sm:p-10 reveal">
+                <p class="font-serif text-lg sm:text-xl leading-relaxed sm:leading-loose text-[#fdf3e7]/95 first-letter:font-display first-letter:text-5xl first-letter:text-goldsoft first-letter:float-left first-letter:mr-3 first-letter:leading-none">
+                    Hay mucho por qué escribir y mucho por qué imaginar, mucho por qué leer y por qué caminar. No siempre es fácil seguir sabiendo lo difícil que será el camino, pero es mucho más fácil recorrerlo sabiendo que no estás solo. Todo este tiempo que has estado a mi lado se ha vuelto más increíble; me das un propósito por el cual no rendirme, un propósito por el cual no detenerme.
+                </p>
+            </article>
+
+            <!-- Paragraph 2 -->
+            <article class="glass-card rounded-3xl p-7 sm:p-10 reveal">
+                <p class="font-serif text-lg sm:text-xl leading-relaxed sm:leading-loose text-[#fdf3e7]/95">
+                    Este año estuvo lleno de risas, de lágrimas, de peleas, de uniones y, sobre todo, estuvo lleno de amor; un amor que no dudaría en elegir siempre, que no dejaría atrás, que no olvidaría y mucho menos maltrataría. Has sido el amor que siempre esperé en cada vida, el cual solo me ama a mí.
+                </p>
+            </article>
+
+            <!-- Paragraph 3 -->
+            <article class="glass-card rounded-3xl p-7 sm:p-10 reveal">
+                <p class="font-serif text-lg sm:text-xl leading-relaxed sm:leading-loose text-[#fdf3e7]/95">
+                    Todo este año fue una enseñanza de saber mejorar y poder cambiar para seguir sin ninguna dificultad. Todo esto me enseñó que es más fácil dejar el enojo atrás, respirar y seguir; el poder cambiar quién soy solo contigo.
+                </p>
+            </article>
+
+            <!-- Paragraph 4 -->
+            <article class="glass-card rounded-3xl p-7 sm:p-10 reveal">
+                <p class="font-serif text-lg sm:text-xl leading-relaxed sm:leading-loose text-[#fdf3e7]/95">
+                    Hoy en día se me fue la mujer que amaba con toda mi alma, la mujer que me enseñó a ser quien soy: el hombre que sabe bajar su guardia ante la mujer que ama, el que sabe regresar con una sonrisa en el rostro, una mujer que me dio todo de sí con grandes recuerdos y enseñanzas. Y hoy ese papel lo obtienes tú: el poder de enseñarme más de lo que yo mismo puedo ver en mí.
+                </p>
+            </article>
+
+            <!-- Paragraph 5 -->
+            <article class="glass-card rounded-3xl p-7 sm:p-10 reveal">
+                <p class="font-serif text-lg sm:text-xl leading-relaxed sm:leading-loose text-[#fdf3e7]/95">
+                    Lo más hermoso es saber que terminé y empezaré otro año más con la mujer que amo a mi lado. Gracias a ti pude dejar mis miedos y temores a un lado para hacer mis sueños realidad. Te debo mucho y te agradezco por todo este amor que me das; por darme a entender que no siempre hay que tener todo el dinero del mundo cuando se tiene todo el amor en las manos; por demostrarme que todo se puede con una sonrisa aunque todo parezca perdido; por enseñarme que todo mal se puede reparar y que, no importa qué tan mal se vea, se puede mejorar. Gracias por todas las enseñanzas y por impulsarme a seguir creciendo.
+                </p>
+            </article>
+
+            <!-- Paragraph 6 -->
+            <article class="glass-card rounded-3xl p-7 sm:p-10 reveal">
+                <p class="font-serif text-lg sm:text-xl leading-relaxed sm:leading-loose text-[#fdf3e7]/95">
+                    Es grandioso cómo pasa el tiempo para saber que hoy cumplimos un mes más siendo una gran pareja, un gran amor, una gran historia que nadie se imaginará por todo lo que pasamos, lo que hicimos, lo que vivimos y lo que reímos. Que sepan que lo hacemos con un solo propósito: <span class="text-goldsoft font-medium tracking-wide">EL PROPÓSITO DE ESTAR SOLO JUNTOS Y MÁS UNIDOS</span>, de lograr tener una familia y poder morir juntos cuando uno le falte al otro.
+                </p>
+            </article>
+
+            <!-- Paragraph 7 -->
+            <article class="glass-card rounded-3xl p-7 sm:p-10 reveal">
+                <p class="font-serif text-lg sm:text-xl leading-relaxed sm:leading-loose text-[#fdf3e7]/95">
+                    El reír por cada historia, cada recuerdo… porque créeme que no me veo sin ti. Todo lo quiero contigo y a su ritmo, a su tiempo, porque sabes que es lo bueno de estos días, de estas fechas: el saber que me enamoro cada vez más, el solo ver el calendario y notar cuándo llega otro mes más, una vida más, una historia más.
+                </p>
+            </article>
+
+            <!-- Paragraph 8 -->
+            <article class="glass-card rounded-3xl p-7 sm:p-10 reveal">
+                <p class="font-serif text-lg sm:text-xl leading-relaxed sm:leading-loose text-[#fdf3e7]/95">
+                    Porque mi vida suena a todas las canciones que te imagines. Me encanta estar juntos en casa porque me imagino nuestra vida encerrados; me encanta salir contigo porque me hace imaginar nuestra vida afuera; me encanta dormir contigo porque me hace imaginar cómo serán mis amaneceres. Me encanta hacer todo contigo.
+                </p>
+            </article>
+
+            <!-- Paragraph 9 -->
+            <article class="glass-card rounded-3xl p-7 sm:p-10 reveal">
+                <p class="font-serif text-lg sm:text-xl leading-relaxed sm:leading-loose text-[#fdf3e7]/95">
+                    Hoy esta Navidad me cumplió mi regalo: me dio lo que nunca quise perder, me devolvió lo que me hacía ser feliz, me devolvió mi fuerza para seguir. Te regresó <span class="text-goldsoft font-medium">A TI</span>, y eres todo lo que quiero para esta Navidad y mi nuevo año. Eres mi regalo de Navidad.
+                </p>
+            </article>
+
+            <!-- Paragraph 10: Highlighted Closing Card -->
+            <article class="glass-card highlight-card rounded-3xl p-8 sm:p-12 reveal relative overflow-hidden">
+                <!-- Subtle corner sparkles -->
+                <div class="text-goldsoft/40 text-2xl absolute top-4 left-5">✦</div>
+                <div class="text-goldsoft/40 text-2xl absolute bottom-4 right-5">✦</div>
+
+                <p class="font-serif text-lg sm:text-xl leading-relaxed sm:leading-loose text-[#fff8f0] relative z-10 text-center">
+                    Pasaremos otra Navidad separados, pero no me quitará el sueño de poder hacerlo juntos; esperaré una Navidad para poder compartirla a tu lado. Gracias por otro mes más, mi flor de loto, gracias por otro amor más, gracias por estar conmigo en todo, por siempre estar a mi lado, por enseñarme que siempre estarás conmigo sin importar lo oscuro, lo inválido, lo enojado, lo triste o lo preocupado que esté.
+                </p>
+                <div class="divider-line w-32 mx-auto my-6"></div>
+                <p class="font-display text-lg sm:text-2xl italic text-center text-goldsoft leading-relaxed text-glow relative z-10">
+                    GRACIAS POR SIEMPRE ESTAR, tú siempre serás mi compañera de todo. TE AMO CON TODA MI ALMA Y AGRADEZCO A DIOS POR VOLVERNOS A JUNTAR.
+                </p>
+            </article>
+
+        </main>
+<!-- ENDING IMAGE GALLERY SECTION -->
+<section class="w-full max-w-5xl mx-auto px-5 sm:px-8 pt-6 pb-32 reveal">
+    <div class="text-center mb-12">
+        <h2 class="font-display text-3xl sm:text-4xl text-goldsoft text-glow mb-2">
+            Nuestra Historia en Imágenes
+        </h2>
+        <p class="text-sm sm:text-base text-rosegold-200/80 font-sans">
+            Tres momentos que nos definen para siempre
+        </p>
+        <div class="divider-line w-36 mx-auto mt-4"></div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+        <!-- Card 1: Investigadores de Nuestro Amor -->
+        <div class="glass-card rounded-3xl overflow-hidden group flex flex-col">
+            <div class="relative aspect-square w-full overflow-hidden bg-gradient-to-br from-[#231420] via-[#381d25] to-[#1a1118] flex items-center justify-center">
+                <img
+                    id="gallery-img-1"
+                    src="el conjuro.jpeg"
+                    class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    alt="Investigadores de Nuestro Amor"
+                    loading="lazy"
+                >
+            </div>
+            <div class="p-6 text-center">
+                <h3 class="font-display text-xl text-goldsoft mb-1">Investigadores de Nuestro Amor</h3>
+                <p class="font-script text-2xl text-rosegold-200/90">Estilo Los Warren</p>
+            </div>
+        </div>
+
+        <!-- Card 2: Nuestros Días en Casa -->
+        <div class="glass-card rounded-3xl overflow-hidden group flex flex-col">
+            <div class="relative aspect-square w-full overflow-hidden bg-gradient-to-br from-[#161936] via-[#2b1a3d] to-[#121226] flex items-center justify-center">
+                <img
+                    id="gallery-img-2"
+                    src="libro y gamer.jpeg"
+                    class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    alt="Nuestros Días en Casa"
+                    loading="lazy"
+                >
+            </div>
+            <div class="p-6 text-center">
+                <h3 class="font-display text-xl text-goldsoft mb-1">Nuestros Días en Casa</h3>
+                <p class="font-script text-2xl text-rosegold-200/90">Tu libro y mis videojuegos</p>
+            </div>
+        </div>
+
+        <!-- Card 3: Nuestro Equilibrio Perfecto -->
+        <div class="glass-card rounded-3xl overflow-hidden group flex flex-col">
+            <div class="relative aspect-square w-full overflow-hidden bg-gradient-to-br from-[#3d1729] via-[#2a1530] to-[#1a1a36] flex items-center justify-center">
+                <img
+                    id="gallery-img-3"
+                    src="angelito y diablito.jpeg"
+                    class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    alt="Nuestro Equilibrio Perfecto"
+                    loading="lazy"
+                >
+            </div>
+            <div class="p-6 text-center">
+                <h3 class="font-display text-xl text-goldsoft mb-1">Nuestro Equilibrio Perfecto</h3>
+                <p class="font-script text-2xl text-rosegold-200/90">Mi ángel y tu diablito</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+        <!-- FOOTER -->
+        <footer class="mt-auto pb-28 pt-10 text-center px-6 relative z-10">
+            <div class="divider-line w-44 mx-auto mb-6"></div>
+            <p class="font-script text-2xl sm:text-3xl text-goldsoft mb-2">
+                Con todo mi amor • Felices Fiestas y Feliz Mes, mi flor de loto
+            </p>
+            <p class="text-xs font-sans text-rosegold-200/50 tracking-widest uppercase">
+                Los Años • Siempre Juntos
+            </p>
+        </footer>
+    </div>
+
+    <!-- FLOATING / STICKY ROMANTIC MUSIC PLAYER BAR -->
+    <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-xl">
+        <div id="music-player-bar" class="glass-card rounded-full px-4 sm:px-5 py-2.5 sm:py-3 flex items-center justify-between gap-3 border border-goldsoft/35 shadow-[0_10px_40px_rgba(0,0,0,0.65)]">
+            
+            <!-- Play / Pause Button -->
+            <button id="play-pause-btn" aria-label="Reproducir o pausar música" class="w-10 h-10 shrink-0 rounded-full bg-gradient-to-br from-goldsoft to-rosegold-400 text-[#1d0f24] flex items-center justify-center shadow-[0_0_16px_rgba(243,210,162,0.5)] hover:scale-105 active:scale-95 transition-transform cursor-pointer">
+                <!-- Play Icon -->
+                <svg id="icon-play" class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z"/>
+                </svg>
+                <!-- Pause Icon -->
+                <svg id="icon-pause" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                </svg>
+            </button>
+
+            <!-- Track Info & Equalizer -->
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+                <div id="eq-visualizer" class="flex items-end gap-[3px] h-4 shrink-0">
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                </div>
+                <div class="truncate">
+                    <p id="track-title" class="text-xs sm:text-sm font-sans font-medium text-goldsoft truncate">
+                        Can't Help Falling in Love
+                    </p>
+                    <p id="music-status" class="text-[10px] sm:text-xs text-rosegold-200/70 truncate">
+                        Versión cajita musical • Toca para escuchar
+                    </p>
+                </div>
+            </div>
+
+            <!-- Volume Slider -->
+            <div class="hidden sm:flex items-center gap-2 w-24 shrink-0">
+                <svg class="w-4 h-4 text-goldsoft/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                </svg>
+                <input id="volume-slider" type="range" min="0" max="1" step="0.02" value="0.55" class="music-slider w-full" aria-label="Volumen">
+            </div>
+
+            <!-- Upload Own MP3 Button -->
+            <button id="upload-mp3-btn" title="Subir tu propio MP3" aria-label="Subir archivo MP3" class="w-7 h-7 shrink-0 rounded-full border border-goldsoft/30 text-goldsoft/80 hover:text-goldsoft hover:bg-white/10 flex items-center justify-center transition-colors cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4"/>
+                </svg>
+            </button>
+            <input type="file" id="mp3-file-input" accept="audio/*" class="hidden">
+
+            <!-- Info / Custom MP3 Tooltip Button -->
+            <button id="info-audio-btn" aria-label="Información de audio" class="w-7 h-7 shrink-0 rounded-full border border-goldsoft/30 text-goldsoft/80 hover:text-goldsoft hover:bg-white/10 flex items-center justify-center transition-colors cursor-pointer">
+                <span class="text-xs font-serif font-bold italic">i</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Custom Audio Element for optional user MP3 -->
+    <audio id="custom-audio-player" loop class="hidden"></audio>
+
+    <!-- Custom Modal for Audio Info (Never uses alert) -->
+    <div id="audio-info-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div class="glass-card rounded-3xl max-w-md w-full p-6 sm:p-8 border border-goldsoft/40 relative">
+            <button id="close-modal-btn" class="absolute top-4 right-4 text-rosegold-200/70 hover:text-goldsoft cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+            <h3 class="font-display text-xl text-goldsoft mb-3">Sobre la música de fondo</h3>
+            <p class="font-sans text-sm text-[#fdf3e7]/90 leading-relaxed mb-4">
+                Esta página reproduce una versión instrumental en cajita musical / piano suave de <strong>"Can't Help Falling in Love"</strong> generada directamente en el navegador con la <strong>Web Audio API</strong>, por lo que siempre funciona sin errores de conexión.
+            </p>
+            <p class="font-sans text-xs text-rosegold-200/80 leading-relaxed bg-white/5 rounded-xl p-3 border border-goldsoft/15">
+                💡 <strong>Tip:</strong> Puedes pulsar el botón de subir (↑) en el reproductor para elegir tu propio archivo MP3 desde tu dispositivo y escucharlo al instante.
+            </p>
+            <div class="mt-4 space-y-2">
+                <label for="audio-url-input" class="block text-xs text-goldsoft/90">O pega un enlace directo (.mp3 / audio):</label>
+                <div class="flex gap-2">
+                    <input id="audio-url-input" type="url" placeholder="https://ejemplo.com/cancion.mp3" class="flex-1 rounded-full bg-black/40 border border-goldsoft/30 px-3.5 py-1.5 text-xs text-white placeholder:text-white/40 focus:outline-none focus:border-goldsoft">
+                    <button id="apply-audio-url-btn" class="px-4 py-1.5 rounded-full bg-goldsoft/25 hover:bg-goldsoft/35 border border-goldsoft/50 text-goldsoft text-xs font-medium cursor-pointer">Usar</button>
+                </div>
+            </div>
+            <button id="modal-ok-btn" class="mt-6 w-full py-2.5 rounded-full bg-goldsoft/20 hover:bg-goldsoft/30 border border-goldsoft/40 text-goldsoft text-sm font-medium transition-colors cursor-pointer">
+                Entendido
+            </button>
+        </div>
+    </div>
+
+    <script>
+// cancion.
+        let isPlaying = false;
+        let customAudioName = 'Elvis Presley — Can´t Help Falling In Love';
+
+        const customAudioEl = document.getElementById('custom-audio-player');
+        const trackTitleEl = document.getElementById('track-title');
+        const volumeSlider = document.getElementById('volume-slider');
+
+        // Nombre exacto del archivo MP3 en la misma carpeta que index.html
+        const LOCAL_MP3_FILE = 'Elvis Presley — Can´t Help Falling In Love.mp3';
+        customAudioEl.preload = 'metadata';
+        customAudioEl.src = encodeURI(LOCAL_MP3_FILE);
+
+        function updatePlayerUI() {
+            const iconPlay = document.getElementById('icon-play');
+            const iconPause = document.getElementById('icon-pause');
+            const eq = document.getElementById('eq-visualizer');
+            const status = document.getElementById('music-status');
+
+            if (isPlaying) {
+                iconPlay.classList.add('hidden');
+                iconPause.classList.remove('hidden');
+                eq.classList.add('playing');
+                trackTitleEl.textContent = customAudioName;
+                status.textContent = 'Reproduciendo • Archivo MP3';
+            } else {
+                iconPlay.classList.remove('hidden');
+                iconPause.classList.add('hidden');
+                eq.classList.remove('playing');
+                status.textContent = 'En pausa • Toca para reanudar';
+            }
+        }
+
+        function startMusic() {
+            const vol = volumeSlider ? parseFloat(volumeSlider.value) : 0.55;
+            customAudioEl.volume = vol;
+
+            customAudioEl.play().then(() => {
+                isPlaying = true;
+                updatePlayerUI();
+            }).catch(() => {
+                isPlaying = false;
+                const status = document.getElementById('music-status');
+                if (status) {
+                    status.textContent = 'No se encontró el MP3 en la carpeta';
+                }
+            });
+        }
+
+        function toggleMusic() {
+            if (isPlaying) {
+                isPlaying = false;
+                customAudioEl.pause();
+                updatePlayerUI();
+            } else {
+                startMusic();
+            }
+        }
+
+        document.getElementById('play-pause-btn').addEventListener('click', toggleMusic);
+
+        // Conectar botón "Abrir mi carta" para bajar a la carta y empezar la música
+        document.getElementById('open-letter-btn').addEventListener('click', () => {
+            if (!isPlaying) {
+                startMusic();
+            }
+            const cartaSection = document.getElementById('carta-section');
+            if (cartaSection) {
+                cartaSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+
+        if (volumeSlider) {
+            volumeSlider.addEventListener('input', (e) => {
+                customAudioEl.volume = parseFloat(e.target.value);
+            });
+        }
+
+        document.getElementById('upload-mp3-btn').addEventListener('click', () => {
+            document.getElementById('mp3-file-input').click();
+        });
+
+        document.getElementById('mp3-file-input').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            customAudioEl.src = URL.createObjectURL(file);
+            customAudioName = file.name.replace(/\.[^/.]+$/, '');
+            isPlaying = false;
+            startMusic();
+        });
+
+        document.getElementById('apply-audio-url-btn').addEventListener('click', () => {
+            const url = document.getElementById('audio-url-input').value.trim();
+            if (!url) return;
+            customAudioEl.src = url;
+            customAudioName = 'Canción personalizada';
+            isPlaying = false;
+            if (typeof closeModal === 'function') closeModal();
+            startMusic();
+        });
+        /* =========================================================
+         * 4. SCROLL REVEAL ANIMATIONS
+         * ========================================================= */
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.12 });
+
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        /* =========================================================
+         * 5. INTERACTIVE IMAGE UPLOAD FOR THE 3 GALLERY CARDS
+         * ========================================================= */
+        function triggerUpload(id) {
+            document.getElementById(`upload-${id}`).click();
+        }
+
+        function handleImageUpload(event, id) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.getElementById(`gallery-img-${id}`);
+                const placeholder = document.getElementById(`placeholder-${id}`);
+                img.src = e.target.result;
+                img.classList.remove('hidden');
+                if (placeholder) placeholder.classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        /* =========================================================
+         * 5. AUDIO INFO MODAL
+         * ========================================================= */
+        const modal = document.getElementById('audio-info-modal');
+        function openModal() {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closeModal() {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        document.getElementById('info-audio-btn').addEventListener('click', openModal);
+        document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+        document.getElementById('modal-ok-btn').addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+        /* Start ambient canvas on load */
+        window.onload = function () {
+            if (typeof resizeCanvas === 'function') resizeCanvas();
+            if (typeof initParticles === 'function') initParticles();
+            if (typeof drawAmbient === 'function') drawAmbient();
+        };
+
+        /* =========================================================
+         * 6. BASIC CLIENT-SIDE PROTECTION FOR SHARED HTML
+         * ========================================================= */
+        document.addEventListener('contextmenu', (e) => {
+            if (e.target.closest('input, textarea')) return;
+            e.preventDefault();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            const key = e.key.toLowerCase();
+            if (
+                (e.ctrlKey || e.metaKey) &&
+                ['s', 'u', 'c', 'x', 'p'].includes(key)
+            ) {
+                if (e.target.closest('input, textarea')) return;
+                e.preventDefault();
+            }
+            if (e.key === 'F12' || ((e.ctrlKey || e.metaKey) && e.shiftKey && ['i', 'j', 'c'].includes(key))) {
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>
